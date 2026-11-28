@@ -23,6 +23,10 @@ import Review from "./Review";
 import MainMenu from "./MainMenu";
 import PharmacyMenu from "./exams/pharmacy/PharmacyMenu";
 import WebDesignMenu from "./exams/webdesign/WebDesignMenu";
+import {
+  pickWebDesignTheoryPractice,
+  pickWebDesignTheoryMock,
+} from "./exams/webdesign/theorySampling.js";
 import WebDesignPractical from "./exams/webdesign/WebDesignPractical";
 import { practicalQuestions } from "./exams/pharmacy/questions/practical";
 
@@ -962,45 +966,31 @@ function App() {
       selectedMode === "mock" &&
       selectedExamType === "webdesign_theory"
     ) {
-      const trueFalseQuestions =
-        shuffleArray(
-          selectedQuestions.filter(
-            (question) =>
-              question.questionType ===
-              "true_false"
-          )
+      try {
+        shuffledQuestions = pickWebDesignTheoryMock(
+          getWebDesignQuestionPool()
         );
-
-      const multipleChoiceQuestions =
-        shuffleArray(
-          selectedQuestions.filter(
-            (question) =>
-              question.questionType ===
-              "multiple_choice"
-          )
-        );
-
-      if (
-        trueFalseQuestions.length < 10 ||
-        multipleChoiceQuestions.length < 15
-      ) {
-        alert(
-          "学科模試には正誤10問・4択15問が必要です。"
-        );
+      } catch (error) {
+        alert(error instanceof Error ? error.message : String(error));
         return;
       }
-
-      shuffledQuestions = [
-        ...trueFalseQuestions.slice(
-          0,
-          10
-        ),
-        ...multipleChoiceQuestions.slice(
-          0,
-          15
-        )
-      ];
-
+    } else if (
+      selectedExam === "webdesign" &&
+      selectedMode === "practice" &&
+      selectedExamType === "webdesign_theory"
+    ) {
+      try {
+        shuffledQuestions = pickWebDesignTheoryPractice(
+          getWebDesignQuestionPool(),
+          {
+            count: category === "全範囲" ? 30 : 10,
+            category,
+          }
+        );
+      } catch (error) {
+        alert(error instanceof Error ? error.message : String(error));
+        return;
+      }
     } else if (
       selectedExam === "pharmacy" &&
       selectedMode === "mock"
