@@ -155,13 +155,13 @@ const rawQuestions = [
     "officialSectionName": "インターネット概論",
     "topic": "HTTP 307とメソッド保持",
     "type": "true_false",
-    "question": "クライアントがPOSTした先からサーバーが307 Temporary Redirectを返した場合、仕様上、そのリダイレクトによってPOSTをGETへ書き換えることは求められない。正しいか、誤りか。",
+    "question": "クライアントがPOSTした先からサーバーが307 Temporary Redirectを返した場合、仕様上、新しいURIへ自動的にリダイレクトする場合、POSTをGETへ変更してはならない。正しいか、誤りか。",
     "choices": [
       "正しい",
       "誤り"
     ],
     "answer": 0,
-    "explanation": "307は一時的な移動先を示す際に、元の要求メソッドを変更しない意味を持つ。302は歴史的な実装差があり、要求メソッドの維持を明確にしたい場合は307が適する。"
+    "explanation": "307は一時的な移動先を示し、ユーザーエージェントが自動的にリダイレクトする場合に元の要求メソッドを変更してはならない。302は歴史的な実装差があり、要求メソッドの維持を明確にしたい場合は307が適する。"
   },
   {
     "difficulty": 4,
@@ -313,7 +313,7 @@ const rawQuestions = [
     "officialSectionName": "インターネット概論",
     "topic": "ポートと通信の保護",
     "type": "multiple_choice",
-    "question": "管理画面はHTTPSで保護し、制作データは暗号化されたファイル転送で納品する。HTTPSの標準ポート、SSH上のSFTPの標準ポート、そしてFTP over TLS（FTPS）との違いをすべて正しく説明する組合せはどれか。",
+    "question": "管理画面はHTTPSで保護し、制作データは暗号化されたファイル転送で納品する。HTTP/1.1またはHTTP/2をTLS/TCPで利用するHTTPSの標準ポート、SSH上のSFTPの標準ポート、そしてFTP over TLS（FTPS）との違いをすべて正しく説明する組合せはどれか。",
     "choices": [
       "HTTPSはTCP 443・TLS、SFTPはTCP 21・SSH、FTPSはSFTPと同じ方式",
       "HTTPSはTCP 443・TLS、SFTPはTCP 22・SSH、FTPSはFTPをTLSで保護する別方式",
@@ -321,7 +321,7 @@ const rawQuestions = [
       "HTTPSはTCP 80・TLS、SFTPはTCP 22・SSH、FTPSはSFTPと同じSSH方式"
     ],
     "answer": 1,
-    "explanation": "HTTPSは通常TCP 443でTLSを使い、SFTPはSSH上のファイル転送で通常TCP 22を使う。FTPSはFTPをTLSで保護する別方式で、SFTPとはプロトコルも通常の制御ポートも異なる。"
+    "explanation": "HTTP/1.1またはHTTP/2を利用するHTTPSは標準でTCP 443とTLSを使う（HTTP/3はQUIC/UDPを使う）。SFTPはSSH上のファイル転送で通常TCP 22を使う。FTPSはFTPをTLSで保護する別方式で、SFTPとはプロトコルも通常の制御ポートも異なる。"
   },
   {
     "difficulty": 3,
@@ -586,7 +586,7 @@ const rawQuestions = [
     "officialSectionName": "ウェブデザイン技術",
     "topic": "Flexboxの配置軸",
     "type": "multiple_choice",
-    "question": "display:flexかつflex-direction:rowを指定したコンテナで、子要素を横方向の中心へまとめたい。標準的な宣言はどれか。",
+    "question": "横書き（writing-mode: horizontal-tb）で、display:flexかつflex-direction:rowを指定したコンテナで、子要素を横方向の中心へまとめたい。標準的な宣言はどれか。",
     "choices": [
       "vertical-align: center;",
       "font-style: center;",
@@ -594,7 +594,7 @@ const rawQuestions = [
       "justify-content: center;"
     ],
     "answer": 3,
-    "explanation": "横方向を主軸とするrowのFlexboxでは、justify-contentが主軸方向の配置を決める。align-itemsは交差軸方向を扱う。"
+    "explanation": "横書きで横方向を主軸とするrowのFlexboxでは、justify-contentが主軸方向の配置を決める。align-itemsは交差軸方向を扱う。"
   },
   {
     "difficulty": 4,
@@ -1347,7 +1347,7 @@ const rawQuestions = [
     "officialSectionName": "ウェブビジュアルデザイン",
     "topic": "画像表示領域の確保",
     "type": "multiple_choice",
-    "question": "商品カードの画像はpictureで切り替える。画面幅799px以下では正方形のmobile.jpg（600×600）をsourceで、800px以上では横長のdesktop.jpg（1200×600）をimgで表示する。imgにはloading=\"lazy\"を付け、CSSはwidth:100%; height:autoとする。画像の読み込み前から適切な高さを確保してCLSを抑える実装はどれか。",
+    "question": "商品カードの画像はpictureで切り替える。ビューポート幅800 CSS px未満では正方形のmobile.jpg（600×600）をsourceで、800 CSS px以上では横長のdesktop.jpg（1200×600）をimgで表示する。imgにはloading=\"lazy\"を付け、CSSはwidth:100%; height:autoとする。画像の読み込み前から適切な高さを確保してCLSを抑える実装はどれか。",
     "choices": [
       "imgだけにwidth=\"1200\" height=\"600\"を指定し、sourceにはmediaとsrcsetのみを指定する。モバイル用画像の比率は読み込み後に確定させる",
       "sourceだけにwidth=\"600\" height=\"600\"を指定し、imgには寸法を付けない。デスクトップ用画像の比率は読み込み後に確定させる",
@@ -1991,12 +1991,12 @@ const rawQuestions = [
     "question": "制作室で作業開始前に点検したところ、定格合計1500Wの電源タップにつながる延長コードの被覆に亀裂があり、タップには飲料がかかった疑いがある。消費電力700WのPCと900Wの周辺機器を同時使用する予定で、漏電遮断器は作動していない。設備担当者は安全な場所から該当回路の電源を遮断できる。作業再開の判断として最も適切なのはどれか。",
     "choices": [
       "安全に電源を遮断して損傷コードとタップを交換する。漏電遮断器が作動していなければ、定格1500Wのタップに合計1600Wを接続して再開できると判断する",
-      "安全に電源を遮断して損傷コードを交換し、水分侵入が疑われるタップも再使用せず交換または適切な点検を受ける。合計1600Wが定格1500Wを超えないよう接続を見直し、安全確認後に再開する",
+      "安全に電源を遮断して損傷コードを交換し、水分侵入が疑われるタップも再使用せず交換または適切な点検を受ける。各電源タップ・コンセント・回路の定格を超えないよう機器の接続先を見直し、安全確認後に再開する",
       "安全に電源を遮断して損傷コードとタップを交換する。700Wと900Wの機器をタップの別々の差込口につなげば、定格1500Wの超過を防げると判断して再開する",
       "安全に電源を遮断して水分侵入が疑われるタップを交換し、機器を別系統へ振り分ける。延長コードの被覆の亀裂は絶縁テープで補修し、コードの交換を省略して再開する"
     ],
     "answer": 1,
-    "explanation": "700Wと900Wの同時使用は合計1600Wで、タップの定格1500Wを超える。漏電遮断器が作動していないことは、過負荷や損傷が安全である証明にはならない。電源を安全に遮断し、被覆損傷したコードの使用を中止・交換する。水分侵入が疑われるタップも安易に再使用せず、交換または適切な点検を行う。定格を守る接続構成と接続部の状態を確認してから作業を再開する。"
+    "explanation": "700Wと900Wの同時使用は合計1600Wで、タップの定格1500Wを超える。漏電遮断器が作動していないことは、過負荷や損傷が安全である証明にはならない。電源を安全に遮断し、被覆損傷したコードの使用を中止・交換する。水分侵入が疑われるタップも安易に再使用せず、交換または適切な点検を行う。各電源タップ・コンセント・回路の定格を守る接続構成と接続部の状態を確認してから作業を再開する。"
   },
   {
     "difficulty": 4,
