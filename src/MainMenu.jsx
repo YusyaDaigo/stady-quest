@@ -45,6 +45,18 @@ function MainMenu({ selectExam }) {
         >
           studyquest.support.jp@gmail.com
         </div>
+        <div style={{ marginTop: "14px" }}>
+          <a
+            href="/terms.html"
+            style={{
+              color: "inherit",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            }}
+          >
+            利用規約
+          </a>
+        </div>
       </div>
     </div>
   );
