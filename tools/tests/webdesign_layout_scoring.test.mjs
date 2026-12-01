@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {validateLayoutRubric,summarizeLayout,scoreRenderedLayout} from '../../src/components/practical/layoutScoring.js';
+import {desktop,mobile,starter} from '../../src/components/practical/layoutDemo.js';
+const valid=()=>structuredClone(desktop);
+test('valid fixed viewport rubrics',()=>{assert.equal(validateLayoutRubric(desktop),desktop);assert.equal(validateLayoutRubric(mobile),mobile);assert.equal(starter.length,3);});
+test('reject invalid viewport and path',()=>{assert.throws(()=>validateLayoutRubric({...valid(),width:0}));assert.throws(()=>validateLayoutRubric({...valid(),page:'../x.html'}));});
+test('reject duplicate checks and invalid points',()=>{let r=valid();r.checks.push(r.checks[0]);assert.throws(()=>validateLayoutRubric(r));r=valid();r.checks[0].points=-1;assert.throws(()=>validateLayoutRubric(r));});
+test('reject unsupported property and invalid tolerance',()=>{let r=valid();r.checks[3].property='--x';assert.throws(()=>validateLayoutRubric(r));r=valid();r.checks[0].tolerance=Infinity;assert.throws(()=>validateLayoutRubric(r));});
+test('partial credit and no numeric coercion',()=>{const m=desktop.checks.map((c,i)=>({id:c.id,pass:i!==0,actual:'sample'}));const r=summarizeLayout(desktop,m);assert.equal(r.maxScore,90);assert.equal(r.score,70);m[0].pass='true';assert.throws(()=>summarizeLayout(desktop,m));});
+test('reject incomplete or unordered measurements',()=>{const m=desktop.checks.map(c=>({id:c.id,pass:true,actual:'ok'}));assert.throws(()=>summarizeLayout(desktop,m.slice(1)));assert.throws(()=>summarizeLayout(desktop,m.reverse()));});
+test('missing page earns zero without browser',async()=>{const r=await scoreRenderedLayout({},starter,desktop);assert.equal(r.score,0);assert.equal(r.maxScore,90);});
+test('cancelled scoring rejects rather than zero',async()=>{const c=new AbortController();c.abort();await assert.rejects(scoreRenderedLayout({},starter,desktop,{signal:c.signal}),/cancelled/);});

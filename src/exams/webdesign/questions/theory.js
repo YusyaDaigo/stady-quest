@@ -316,7 +316,7 @@ export const theoryQuestions = [
     answer: 0,
 
     explanation:
-      "404 Not Foundは、要求されたリソースをサーバーが見つけられない場合に用いられるHTTPステータスコードです。"
+      "404 Not Foundは、対象リソースの現在の表現をオリジンサーバーが見つけられない場合、またはその存在を明らかにしない場合に用いられるHTTPステータスコードです。"
   },
 
   {

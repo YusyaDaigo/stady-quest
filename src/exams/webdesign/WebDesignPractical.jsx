@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -535,4 +537,14 @@ function WebDesignPractical({
   );
 }
 
-export default WebDesignPractical;
+// Operator-approved PUBLIC-06 candidate only: production and explicit review dev.
+const VirtualReviewExam = (import.meta.env.PROD && import.meta.env.MODE === 'production') || (import.meta.env.DEV && import.meta.env.MODE === 'webdesign-review')
+  ? lazy(() => import('./practical/VirtualPracticalExam.jsx'))
+  : null;
+
+export default function WebDesignPracticalEntry(props) {
+  if (!VirtualReviewExam) return <WebDesignPractical {...props} />;
+  return <Suspense fallback={<p>実技画面を読み込み中…</p>}>
+    <VirtualReviewExam key={props.mode} {...props} />
+  </Suspense>;
+}

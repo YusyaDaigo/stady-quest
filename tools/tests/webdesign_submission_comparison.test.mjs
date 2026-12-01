@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compareSubmission,comparisonPages} from '../../src/components/practical/submissionComparison.js';
+import {virtualTasks} from '../../src/exams/webdesign/practical/virtualTasks.js';
+import {makeSolutionState} from '../qa/step85-task-integration/solutionState.js';
+import {createVirtualFileSystem,createTextFile,writeTextFile,deleteEntry,createDirectory} from '../../src/components/practical/virtualFileSystem.js';
+const task=virtualTasks[0], ref=makeSolutionState(task), target=task.target, html=target+'/index.html';
+const find=(s,p)=>compareSubmission(s,ref,target).find(r=>r.path===p);
+test('all six solutions compare identically',()=>{for(const t of virtualTasks){const s=makeSolutionState(t);assert(compareSubmission(s,s,t.target).every(r=>r.status==='same'));}});
+test('missing target never falls back to starter',()=>{const rows=compareSubmission(createVirtualFileSystem(task.starterFiles),ref,target);assert(rows.length>0);assert(rows.every(r=>r.status==='missing'&&!r.left));});
+test('content difference and unchanged snapshots',()=>{const next=writeTextFile(ref,html,'<h1>different</h1>');assert.equal(find(next,html).status,'different');assert.notEqual(ref[html].content,next[html].content);assert(Object.isFrozen(ref));});
+test('extra file is distinct from content difference',()=>{const p=target+'/extra.txt';assert.equal(find(createTextFile(ref,p,'extra'),p).status,'extra');});
+test('out of submission files excluded',()=>{assert.deepEqual(compareSubmission(createTextFile(ref,'outside.txt','x'),ref,target),compareSubmission(ref,ref,target));});
+test('type mismatch is distinct from missing',()=>{const next=createDirectory(deleteEntry(ref,html),html);assert.equal(find(next,html).status,'type');});
+test('page options include missing pages, not CSS or folders',()=>{const rows=compareSubmission(createVirtualFileSystem(task.starterFiles),ref,target);assert.deepEqual(comparisonPages(rows),[html,target+'/pages/guide.html']);});

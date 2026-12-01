@@ -19,6 +19,33 @@ function MainMenu({ selectExam }) {
           {exam.icon} {exam.label}
         </button>
       ))}
+      <div
+        style={{
+          marginTop: "28px",
+          textAlign: "center",
+          fontSize: "14px",
+        }}
+      >
+        <a
+          href="mailto:studyquest.support.jp@gmail.com"
+          style={{
+            color: "inherit",
+            textDecoration: "underline",
+            textUnderlineOffset: "3px",
+          }}
+        >
+          お問い合わせ
+        </a>
+        <div
+          style={{
+            marginTop: "6px",
+            fontSize: "12px",
+            overflowWrap: "anywhere",
+          }}
+        >
+          studyquest.support.jp@gmail.com
+        </div>
+      </div>
     </div>
   );
 }

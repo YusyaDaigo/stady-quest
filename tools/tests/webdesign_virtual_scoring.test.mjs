@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createVirtualFileSystem,createDirectory,createTextFile,deleteEntry,moveEntry} from '../../src/components/practical/virtualFileSystem.js';
+import {scoreVirtualSubmission,validateRubric} from '../../src/components/practical/virtualScoring.js';
+import {starter,rubric} from '../../src/components/practical/scoringDemo.js';
+const root='submit/p01', p=root+'/a.html';const r=checks=>({root,checks});const c=(type,path,points=100)=>({type,path,id:type,label:type,points});
+const state=()=>createVirtualFileSystem([{path:p,language:'html',editable:true,content:'<h1>Hi</h1>'}]);
+test('valid demo rubric sums to 100',()=>assert.equal(validateRubric(rubric),rubric));
+test('file and directory get independent partial points',()=>{const rr=r([c('file',p,60),c('directory',root+'/css',40)]);assert.equal(scoreVirtualSubmission(rr,state()).score,60);});
+test('file check rejects directory at same path',()=>{let s=deleteEntry(state(),p);s=createDirectory(s,p);assert.equal(scoreVirtualSubmission(r([c('file',p)]),s).score,0);});
+test('exact tree checks empty directories and extra files',()=>{const rr=r([{...c('exactTree',root),entries:[p]}]);let s=state();assert.equal(scoreVirtualSubmission(rr,s).score,100);s=createDirectory(s,root+'/empty');assert.equal(scoreVirtualSubmission(rr,s).score,0);});
+test('workspace files outside submission do not affect exact tree',()=>{let s=createTextFile(state(),'notes.txt','x');assert.equal(scoreVirtualSubmission(r([{...c('exactTree',root),entries:[p]}]),s).score,100);});
+test('moved submission file loses points',()=>{let s=moveEntry(state(),p,root+'/b.html');assert.equal(scoreVirtualSubmission(r([c('file',p)]),s).score,0);});
+test('asset provenance is required',()=>{const s=createVirtualFileSystem(starter),path=root+'/images/tile.png';assert.equal(scoreVirtualSubmission(r([{...c('asset',path),assetId:path}]),s,starter).score,100);assert.equal(scoreVirtualSubmission(r([{...c('asset',path),assetId:path}]),s,[]).score,0);});
+test('invalid points, duplicate IDs and outside paths rejected',()=>{assert.throws(()=>validateRubric(r([c('file',p,99)])));assert.throws(()=>validateRubric(r([c('file',p,50),c('file',p,50)])));assert.throws(()=>validateRubric(r([c('file','outside.html')])));});
+test('missing DOM is not a zero score',()=>assert.throws(()=>scoreVirtualSubmission(r([{...c('htmlText',p),selector:'h1',expected:'Hi'}]),state()),/Browser DOM required/));
